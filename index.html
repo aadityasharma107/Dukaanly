@@ -226,5 +226,79 @@ renderAll();
   window.dukaanlySupabase = supabase;
 
   console.log('Dukaanly Supabase client initialized!');
+  const authScreen = document.getElementById('authScreen');
+const shell = document.querySelector('.shell');
+
+let isSignup = false;
+
+function showAuth() {
+  authScreen.style.display = 'flex';
+  shell.classList.add('auth-hidden');
+}
+
+function showDashboard() {
+  authScreen.style.display = 'none';
+  shell.classList.remove('auth-hidden');
+}
+
+document.getElementById('authToggle').addEventListener('click', () => {
+  isSignup = !isSignup;
+
+  document.getElementById('authTitle').textContent =
+    isSignup ? 'Create your account' : 'Welcome back';
+
+  document.getElementById('authSubmit').textContent =
+    isSignup ? 'Sign up' : 'Log in';
+
+  document.getElementById('authToggle').textContent =
+    isSignup ? 'Already have an account? Log in' : 'Create a new account';
+});
+
+document.getElementById('authForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const message = document.getElementById('authMessage');
+  const submit = document.getElementById('authSubmit');
+
+  submit.disabled = true;
+  message.textContent = 'Please wait...';
+
+  try {
+    const result = isSignup
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+
+    if (result.error) throw result.error;
+
+    if (isSignup && !result.data.session) {
+      message.textContent = 'Account created! Check your email to confirm it, then log in.';
+      return;
+    }
+
+    showDashboard();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    showDashboard();
+  } else {
+    showAuth();
+  }
+});
+
+const { data: { session } } = await supabase.auth.getSession();
+
+if (session) {
+  showDashboard();
+} else {
+  showAuth();
+  }
 </script>
 </body></html>
