@@ -184,5 +184,20 @@ function editProduct(id){openModal("product",id)}function closeModal(){$("modal"
 function toggleCoupon(i){coupons[i].active=!coupons[i].active;save("coupons",coupons);renderCoupons()}
 function resetDemo(){if(confirm("Reset all Dukaanly demo data on this browser?")){["products","orders","coupons","shop","settings"].forEach(k=>localStorage.removeItem("dukaanly_"+k));products=structuredClone(seedProducts);orders=structuredClone(seedOrders);coupons=structuredClone(seedCoupons);shop={name:"The Everyday Store",desc:"Thoughtful everyday essentials, made for every day.",phone:"",city:"Jaipur",slug:"everyday-store"};settings={email:"",type:"Retail"};renderAll();go("dashboard")}}
 function renderAll(){renderDashboard();renderProducts();renderInventory();renderOrders();renderCustomers();renderStorePreview();renderCoupons();renderAnalytics()}
-renderAll();
+renderAll();<script type="module">
+  import { createClient } from
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://reeitmbcgindvoiptmvz.supabase.co/rest/v1/';
+  const SUPABASE_KEY = 'sb_publishable_yz_oPTwuLKJqPpJOmxV64Q_zJa0JaIS';
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  window.dukaanlySupabase = supabase;
+
+  console.log('Dukaanly Supabase client initialized!');
+</script>
 </script></body></html>
